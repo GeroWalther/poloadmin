@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import RichTextEditor from '@/components/RichTextEditor';
 
@@ -44,6 +44,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
   const [titleImagePreview, setTitleImagePreview] = useState<string | null>(
     articleToEdit?.title_image || null
   );
+  const isSubmitting = useRef(false);
 
   // Initialize sections with existing data if editing
   const [sections, setSections] = useState<Section[]>(
@@ -69,6 +70,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
     setDescription('');
     setTitleImage(null);
     setTitleImagePreview(null);
+    isSubmitting.current = false;
     setSections(
       Array(5)
         .fill({})
@@ -98,6 +100,11 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Prevent duplicate submissions
+    if (isSubmitting.current || loading) {
+      return;
+    }
+
     if (!titleImage && !articleToEdit?.title_image) {
       setError('Please select a title image');
       return;
@@ -108,6 +115,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
       return;
     }
 
+    isSubmitting.current = true;
     setLoading(true);
     setError(null);
 
@@ -171,6 +179,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({
       );
     } finally {
       setLoading(false);
+      isSubmitting.current = false;
     }
   };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import TabNavigation from './components/TabNavigation';
@@ -40,9 +40,14 @@ export default function Dashboard() {
   const router = useRouter();
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const hasInitialized = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // Prevent multiple initializations if effect re-runs
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
     const checkSession = async () => {
       const {
         data: { session },

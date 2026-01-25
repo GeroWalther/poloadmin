@@ -1,13 +1,18 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
 export default function Home() {
   const router = useRouter();
+  const hasChecked = useRef(false);
 
   useEffect(() => {
+    // Prevent multiple checks if effect re-runs
+    if (hasChecked.current) return;
+    hasChecked.current = true;
+
     const checkUser = async () => {
       try {
         if (!supabase) {

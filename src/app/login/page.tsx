@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
@@ -10,11 +10,20 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const hasChecked = useRef(false);
+  const isSubmitting = useRef(false);
 
   useEffect(() => {
+    // Prevent multiple checks if effect re-runs
+    if (hasChecked.current) return;
+    hasChecked.current = true;
+
     const checkUser = async () => {
       try {
-        if (!supabase) return;
+        if (!supabase) {
+          setLoading(false);
+          return;
+        }
 
         const {
           data: { session },
@@ -22,10 +31,11 @@ export default function Login() {
 
         if (session?.user) {
           router.replace('/dashboard');
+        } else {
+          setLoading(false);
         }
       } catch (error) {
         console.error('Session check error:', error);
-      } finally {
         setLoading(false);
       }
     };
@@ -43,7 +53,10 @@ export default function Login() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!supabase) return;
+
+    // Prevent duplicate submissions
+    if (!supabase || isSubmitting.current) return;
+    isSubmitting.current = true;
 
     setLoading(true);
     setError(null);
@@ -70,6 +83,7 @@ export default function Login() {
       console.error('Login error:', err);
       setError(err.message);
       setLoading(false);
+      isSubmitting.current = false;
     }
   };
 
@@ -112,7 +126,7 @@ export default function Login() {
           <button
             type='submit'
             disabled={loading}
-            className='w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-black bg-foreground hover:bg-[#cfcfcf] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black'>
+            className='w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-foreground hover:bg-[#2e2b2b] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black'>
             {loading ? 'Loading...' : 'Sign In'}
           </button>
         </form>

@@ -18,6 +18,7 @@ const RichTextEditor = ({
   placeholder = 'Start writing...',
 }: RichTextEditorProps) => {
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         bulletList: {
@@ -63,6 +64,14 @@ const RichTextEditor = ({
           return true;
         }
         return false;
+      },
+      // Prevent Enter key from bubbling up and submitting parent forms
+      handleKeyDown: (view, event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          // Stop propagation to prevent form submission
+          event.stopPropagation();
+        }
+        return false; // Let TipTap handle the key normally
       },
     },
     onUpdate: ({ editor }) => {
@@ -134,6 +143,7 @@ const RichTextEditor = ({
           tippyOptions={{ duration: 100 }}
           editor={editor}>
           <button
+            type='button'
             onClick={() => editor.chain().focus().toggleBold().run()}
             className={`p-2 hover:bg-gray-100 ${
               editor.isActive('bold') ? 'bg-gray-200' : ''
@@ -141,6 +151,7 @@ const RichTextEditor = ({
             <span className='font-bold'>B</span>
           </button>
           <button
+            type='button'
             onClick={() => editor.chain().focus().toggleItalic().run()}
             className={`p-2 hover:bg-gray-100 ${
               editor.isActive('italic') ? 'bg-gray-200' : ''
@@ -148,6 +159,7 @@ const RichTextEditor = ({
             <span className='italic'>I</span>
           </button>
           <button
+            type='button'
             onClick={setLink}
             className={`p-2 hover:bg-gray-100 ${
               editor.isActive('link') ? 'bg-gray-200' : ''

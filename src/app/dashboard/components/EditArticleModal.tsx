@@ -2,6 +2,7 @@ import ArticleForm from './ArticleForm';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from './components/ui/dialog';
@@ -37,6 +38,9 @@ export default function EditArticleModal({
       <DialogContent className='max-w-4xl max-h-[90vh] overflow-y-auto'>
         <DialogHeader>
           <DialogTitle>Edit Article</DialogTitle>
+          <DialogDescription>
+            Modify the article details below and save your changes.
+          </DialogDescription>
         </DialogHeader>
         <div className='mt-4'>
           <ArticleForm

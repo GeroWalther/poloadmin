@@ -129,7 +129,9 @@ export async function labelPageWithClaude(opts: {
   nextHead: string;
   fallback: PageLabels;
 }): Promise<{ labels: PageLabels; usage: LabelUsage }> {
-  const client = new Anthropic();
+  // Stay under the 60 s server limit (Vercel Hobby). A page usually takes a
+  // few seconds; the browser retries a page that fails.
+  const client = new Anthropic({ timeout: 50_000, maxRetries: 0 });
   const response = await client.beta.messages.parse({
     model: MODEL,
     max_tokens: 16000,

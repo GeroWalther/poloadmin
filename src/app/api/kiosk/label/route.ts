@@ -9,7 +9,7 @@ import { labelPageWithClaude } from '@/lib/kiosk/ai';
 import type { ExtractedPage, PageLabels } from '@/lib/kiosk/types';
 
 export const runtime = 'nodejs';
-export const maxDuration = 300;
+export const maxDuration = 60; // Vercel Hobby plan limit
 
 const MAX_BODY = 4_000_000; // Vercel rejects bodies over 4.5 MB
 

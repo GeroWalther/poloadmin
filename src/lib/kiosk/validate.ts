@@ -23,19 +23,18 @@ export function validateIssue(articles: ArticleDraft[], meta: IssueMeta, pageCou
   for (const a of included) ids.set(a.docId, (ids.get(a.docId) || 0) + 1);
 
   for (const a of included) {
-    const name = a.headline.trim() || `article ${a.docId}`;
+    const name = a.headline.trim() || `Page ${a.pages[0] ?? a.docId} (no headline)`;
     const err = (message: string) => out.push({ level: 'error', articleKey: a.key, message: `${name}: ${message}` });
     const warn = (message: string) => out.push({ level: 'warning', articleKey: a.key, message: `${name}: ${message}` });
     if (!a.docId.trim()) err('missing article identifier.');
     else if (!/^[A-Za-z0-9._-]+$/.test(a.docId)) err('identifier may only use letters, digits, dot, dash and underscore.');
     if ((ids.get(a.docId) || 0) > 1) err(`identifier ${a.docId} is used twice.`);
-    if (!a.headline.trim()) err('headline is required.');
+    if (!a.headline.trim()) err('type a headline, or untick this article if it is not one.');
     if (!a.body.some((n) => n.type === 'p' && n.runs.some((r) => r.text.trim()))) err('needs at least one paragraph.');
     if (!a.pages.length) err('PDF page number is required.');
     for (const p of a.pages) if (p < 1 || p > pageCount) err(`page ${p} is outside the PDF (1–${pageCount}).`);
     if (!a.section.trim()) warn('section is recommended.');
-    if (!a.authors.length) warn('no author (recommended when the article has one).');
-    if (!a.lead.trim()) warn('no lead paragraph (recommended when the article has one).');
+    // No author / lead notes: many printed pieces have neither, and she cannot add what is not printed.
     if (a.headlineFromImage) warn('headline was read from a picture: check it.');
   }
   return out;

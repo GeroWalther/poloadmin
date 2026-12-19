@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import TabNavigation from './components/TabNavigation';
 import MagazineForm from './components/MagazineForm';
 import ArticleForm from './components/ArticleForm';
@@ -151,6 +152,11 @@ export default function Dashboard() {
               </div>
             </div>
             <div className='flex items-center'>
+              <Link
+                href='/dashboard/kiosk'
+                className='inline-flex items-center px-4 py-2 border border-indigo-600 text-sm font-medium rounded-md text-indigo-700 bg-white hover:bg-indigo-50'>
+                Kiosk export &amp; website reader
+              </Link>
               <button
                 onClick={handleSignOut}
                 className='ml-3 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500'>

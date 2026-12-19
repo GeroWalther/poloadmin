@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# built WordPress plugin zip
+/wordpress-plugin/*.zip

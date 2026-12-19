@@ -42,3 +42,4 @@ next-env.d.ts
 
 # built WordPress plugin zip
 /wordpress-plugin/*.zip
+!/wordpress-plugin/polo-reader.zip

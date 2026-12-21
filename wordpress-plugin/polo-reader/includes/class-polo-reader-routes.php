@@ -4,6 +4,8 @@
  *   /magazine/                         all issues
  *   /magazine/autumn-2026/             page-turning reader
  *   /magazine/autumn-2026/some-story/  one article as a web page
+ * and, for switching issues without reloading the page:
+ *   /wp-json/polo-reader/v1/issue/autumn-2026
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,6 +22,37 @@ class Polo_Reader_Routes {
 		add_filter( 'query_vars', array( __CLASS__, 'query_vars' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'resolve' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'render' ), 99 );
+		add_action( 'rest_api_init', array( __CLASS__, 'rest_routes' ) );
+	}
+
+	/** Reader data of one published issue, for the magazine's issue switch. Public: published issues only. */
+	public static function rest_routes() {
+		register_rest_route(
+			'polo-reader/v1',
+			'/issue/(?P<slug>[a-z0-9-]+)',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'slug' => array( 'sanitize_callback' => 'sanitize_title' ),
+				),
+				'callback'            => function ( WP_REST_Request $request ) {
+					$issue = Polo_Reader_Data::issue( $request['slug'] );
+					if ( ! $issue ) {
+						return new WP_Error( 'polo_reader_not_found', __( 'Issue not found.', 'polo-reader' ), array( 'status' => 404 ) );
+					}
+					$articles = Polo_Reader_Data::articles( $issue['id'] );
+					return rest_ensure_response(
+						array(
+							'heading'       => Polo_Reader_Render::issue_heading( $issue ),
+							'url'           => self::issue_url( $issue['slug'] ),
+							'config'        => Polo_Reader_Render::reader_config( $issue, $articles ),
+							'contents_html' => Polo_Reader_Render::contents_html( $issue, $articles ),
+						)
+					);
+				},
+			)
+		);
 	}
 
 	public static function base() {

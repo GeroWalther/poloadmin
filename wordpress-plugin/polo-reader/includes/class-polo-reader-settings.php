@@ -146,7 +146,7 @@ class Polo_Reader_Settings {
 			<h2><?php esc_html_e( 'Where it shows', 'polo-reader' ); ?></h2>
 			<ul>
 				<li><?php echo wp_kses_post( sprintf( /* translators: %s: URL */ __( 'All issues: <a href="%1$s" target="_blank" rel="noopener">%1$s</a>', 'polo-reader' ), esc_url( home_url( '/' . $base . '/' ) ) ) ); ?></li>
-				<li><?php esc_html_e( 'Shortcodes for any page: [polo_magazines] (all issues) and [polo_latest_issue] (cover of the newest issue).', 'polo-reader' ); ?></li>
+				<li><?php esc_html_e( 'Shortcodes for any page: [polo_magazine] (newest issue open in the reader, other issues below; add width="full" to fill the window), [polo_magazines] (all issues as covers) and [polo_latest_issue] (cover of the newest issue).', 'polo-reader' ); ?></li>
 			</ul>
 		</div>
 		<?php

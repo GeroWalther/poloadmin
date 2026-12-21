@@ -219,28 +219,42 @@ After changing anything, **download the zip again**, and click **Update on websi
 
 | Address | What it shows |
 |---|---|
-| `poloandlifestylemagazine.com/magazine/` | All published issues, as covers |
-| `…/magazine/autumn-2026/` | The page-turning reader for one issue |
+| `poloandlifestylemagazine.com/magazine/` | The newest issue, open in the reader, with the other issues below |
+| `…/magazine/autumn-2026/` | The reader for one issue, with its list of articles |
 | `…/magazine/autumn-2026/<article>/` | One article as a normal web page |
 
 **The reader:**
 
-- shows two pages side by side on a computer, and one page on a phone
-- turns pages with the arrows, the keyboard arrow keys, or a swipe on a phone
-- has **zoom**, **full screen**, and a **page overview** with all the pages as small pictures
-- shows a **"Read as text"** link on pages that have an article
-- can link straight to a page, for example `…/magazine/autumn-2026/#page=84`
+- **Pages turn like paper.** Visitors can click the big round arrows on both sides, click a page, drag a page corner, use the keyboard arrow keys, or swipe on a phone.
+- **A short hint** under the magazine explains how to turn pages. It disappears after the first page turn.
+- **The cover is shown on its own, centred,** like a closed magazine. After that, pages are shown two side by side on a computer, and one page on a phone.
+- **Tools:** zoom (twice the size, drag to move around), full screen, and a page overview with all the pages as small pictures.
+- **"Read as text"** links appear under pages that have an article.
+- **Pages load as the reader gets to them,** so even a 110-page issue opens quickly.
+- **Links straight to a page** work, for example `…/magazine/autumn-2026/#page=84`.
 
-**Article pages** show the headline, photos and text. They have a button for bigger text, a link back to the page in the magazine, and links to the previous and next article. The issue page also lists all its articles.
+**Switching issues.** Under the open magazine, the other issues are shown as covers. Clicking one opens it in the same reader, in place of the current one, without leaving the page. The browser's back button returns to the previous issue.
+
+**Article pages** show the headline, photos and text. They have:
+
+- a button for bigger text
+- a link back to the page in the magazine
+- links to the previous and next article
+
+The issue page also lists all its articles.
 
 Each article page also tells Google and social media what it is: its own title, description and preview picture, plus an entry in the website's sitemap. Articles can then be found in Google search, which Issuu never gave you on your own site.
 
 ### Showing it on your existing pages
 
-The plugin adds two shortcodes. Paste them into any WordPress page, for example where the Issuu embeds are now:
+The plugin adds shortcodes you can paste into any WordPress page. In Elementor, use a **Shortcode** widget, for example where the Issuu embed is now on the home page.
 
-- `[polo_magazines]` shows all issues as covers.
-- `[polo_latest_issue]` shows the cover of the newest issue.
+| Shortcode | What it shows |
+|---|---|
+| `[polo_magazine]` | The newest issue open in the reader, the other issues below (the same as `/magazine/`) |
+| `[polo_magazine width="full"]` | The same, stretched to the full width of the window |
+| `[polo_magazines]` | All issues as covers |
+| `[polo_latest_issue]` | The cover of the newest issue |
 
 ### WordPress settings
 
@@ -304,7 +318,7 @@ The settings page also lists the published issues.
 | PDF reading, article assembly, NITF, zip | `src/lib/kiosk/` (pdf.js, fflate) |
 | AI page labelling | `src/app/api/kiosk/label/route.ts` + `src/lib/kiosk/ai.ts` (Claude Opus 5.5) |
 | Website data | Supabase tables `reader_issues`, `reader_articles`, bucket `reader` (`supabase/migrations/20261218_reader.sql`) |
-| WordPress plugin | `wordpress-plugin/polo-reader/` |
+| WordPress plugin | `wordpress-plugin/polo-reader/` (page turning: StPageFlip, MIT, in `assets/vendor/`) |
 | Setup steps | `SETUP-KIOSK.md` |
 
 **How it works:**

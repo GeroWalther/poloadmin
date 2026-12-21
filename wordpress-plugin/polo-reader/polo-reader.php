@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Polo & Lifestyle Magazine Reader
  * Description:       Page-turning magazine reader and article pages, fed by the Polo & Lifestyle admin dashboard (replaces Issuu).
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Polo & Lifestyle
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'POLO_READER_VERSION', '1.0.0' );
+define( 'POLO_READER_VERSION', '1.1.0' );
 define( 'POLO_READER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'POLO_READER_URL', plugin_dir_url( __FILE__ ) );
 
@@ -30,6 +30,20 @@ Polo_Reader_SEO::init();
 
 add_shortcode( 'polo_magazines', array( 'Polo_Reader_Render', 'shortcode_shelf' ) );
 add_shortcode( 'polo_latest_issue', array( 'Polo_Reader_Render', 'shortcode_latest' ) );
+add_shortcode( 'polo_magazine', array( 'Polo_Reader_Render', 'shortcode_magazine' ) );
+
+// Load the stylesheet in the page head where a shortcode is likely (front page, or a page that contains one),
+// so the magazine does not flash unstyled. Elsewhere the shortcode loads it itself.
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		$post = get_post();
+		$here = is_front_page() || ( $post && ( has_shortcode( $post->post_content, 'polo_magazine' ) || has_shortcode( $post->post_content, 'polo_magazines' ) || has_shortcode( $post->post_content, 'polo_latest_issue' ) ) );
+		if ( $here ) {
+			wp_enqueue_style( 'polo-reader', POLO_READER_URL . 'assets/reader.css', array(), POLO_READER_VERSION );
+		}
+	}
+);
 
 register_activation_hook(
 	__FILE__,

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Polo & Lifestyle Magazine Reader
  * Description:       Page-turning magazine reader and article pages, fed by the Polo & Lifestyle admin dashboard (replaces Issuu).
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Polo & Lifestyle
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'POLO_READER_VERSION', '1.1.0' );
+define( 'POLO_READER_VERSION', '1.1.1' );
 define( 'POLO_READER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'POLO_READER_URL', plugin_dir_url( __FILE__ ) );
 

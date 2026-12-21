@@ -283,6 +283,40 @@ function intersect(a: BBox, b: BBox | null): BBox | null {
   return { x, y, w: x2 - x, h: y2 - y };
 }
 
+/**
+ * The part of an image that is visible inside `visible` (page coordinates), in
+ * image pixels. `m` maps the image's unit square to the page; image row 0 is
+ * at the top (unit y = 1). Null when (almost) the whole image is visible.
+ */
+function visibleCrop(m: Matrix, visible: BBox, pxW: number, pxH: number): { x: number; y: number; w: number; h: number } | null {
+  const [a, b, c, d, e, f] = m;
+  const det = a * d - b * c;
+  if (!det) return null;
+  const toPixel = (x: number, y: number) => {
+    const u = (d * (x - e) - c * (y - f)) / det;
+    const v = (-b * (x - e) + a * (y - f)) / det;
+    return [u * pxW, (1 - v) * pxH];
+  };
+  const corners = [
+    toPixel(visible.x, visible.y),
+    toPixel(visible.x + visible.w, visible.y),
+    toPixel(visible.x, visible.y + visible.h),
+    toPixel(visible.x + visible.w, visible.y + visible.h),
+  ];
+  const xs = corners.map((p) => p[0]);
+  const ys = corners.map((p) => p[1]);
+  const x0 = Math.max(0, Math.floor(Math.min(...xs)));
+  const y0 = Math.max(0, Math.floor(Math.min(...ys)));
+  const x1 = Math.min(pxW, Math.ceil(Math.max(...xs)));
+  const y1 = Math.min(pxH, Math.ceil(Math.max(...ys)));
+  const w = x1 - x0;
+  const h = y1 - y0;
+  if (w < 1 || h < 1) return null;
+  // Ignore rounding noise: only crop when at least 1% (or 4px) is hidden.
+  if (w >= pxW - Math.max(4, pxW * 0.01) && h >= pxH - Math.max(4, pxH * 0.01)) return null;
+  return { x: x0, y: y0, w, h };
+}
+
 async function extractImages(page: PdfPage, pageNo: number, ops: Ops, vt: Matrix, pageBox: BBox): Promise<ImageRef[]> {
   const list = await page.getOperatorList();
   const images: ImageRef[] = [];
@@ -324,7 +358,8 @@ async function extractImages(page: PdfPage, pageNo: number, ops: Ops, vt: Matrix
       seen.add(key);
       // Skip specks: tiny on the page or tiny in pixels.
       if (bbox.w * bbox.h < 900 || pxW < 40 || pxH < 40) continue;
-      images.push({ id: `p${pageNo}-i${images.length + 1}`, page: pageNo, bbox, objId, pxW, pxH });
+      const crop = visibleCrop(multiply(vt, st.ctm), visible, pxW, pxH);
+      images.push({ id: `p${pageNo}-i${images.length + 1}`, page: pageNo, bbox, objId, pxW, pxH, ...(crop ? { crop } : {}) });
     }
   }
   return images;

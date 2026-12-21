@@ -1,7 +1,7 @@
 === Polo & Lifestyle Magazine Reader ===
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPL-2.0-or-later
 
 Page-turning magazine reader and article pages for the Polo & Lifestyle website. Replaces Issuu.
@@ -36,6 +36,9 @@ Issues are uploaded from the admin dashboard (Kiosk export & website reader > We
 Page turning: StPageFlip 2.0.7 by Nodlik, MIT License (assets/vendor/page-flip-LICENSE.txt).
 
 == Changelog ==
+
+= 1.1.1 =
+* Article pages: all text 20% bigger.
 
 = 1.1.0 =
 * Pages turn like paper, with big arrows on both sides and a short hint.

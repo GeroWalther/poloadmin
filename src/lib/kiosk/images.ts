@@ -1,4 +1,5 @@
-// Reads the pixels of an image drawn in the PDF, at its full embedded resolution.
+// Reads the pixels of an image drawn in the PDF, at its full embedded resolution,
+// cut to the part that is visible on the page (Keynote keeps the whole photo and masks it).
 
 import { pageImages } from './extract';
 import type { ImageRef } from './types';
@@ -49,6 +50,30 @@ function toRgba(img: { width: number; height: number; kind: number; data: Uint8A
   return { width, height, rgba: out, hasAlpha };
 }
 
+/** Cut out the visible part. The crop is in embedded pixels; a bitmap may come at another size. */
+function cropPixels(px: Pixels, crop: { x: number; y: number; w: number; h: number }, pxW: number, pxH: number): Pixels {
+  const sx = px.width / pxW;
+  const sy = px.height / pxH;
+  const x0 = Math.max(0, Math.round(crop.x * sx));
+  const y0 = Math.max(0, Math.round(crop.y * sy));
+  const w = Math.min(px.width - x0, Math.round(crop.w * sx));
+  const h = Math.min(px.height - y0, Math.round(crop.h * sy));
+  if (w < 1 || h < 1 || (w === px.width && h === px.height)) return px;
+  const out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const start = ((y0 + y) * px.width + x0) * 4;
+    out.set(px.rgba.subarray(start, start + w * 4), y * w * 4);
+  }
+  let hasAlpha = false;
+  if (px.hasAlpha)
+    for (let i = 3; i < out.length; i += 4)
+      if (out[i] < 255) {
+        hasAlpha = true;
+        break;
+      }
+  return { width: w, height: h, rgba: out, hasAlpha };
+}
+
 function getObj(page: any, objId: string): Promise<any> {
   return new Promise((resolve, reject) => {
     const objs = objId.startsWith('g_') ? page.commonObjs : page.objs;
@@ -89,6 +114,7 @@ export async function readImagePixels(
     px = drawBitmap(img.bitmap);
   } else if (img.data) px = toRgba(img);
   else throw new Error(`Image ${ref.id} has no pixel data`);
+  if (hit.crop) px = cropPixels(px, hit.crop, hit.pxW, hit.pxH);
   // Free the decoded images of the page (we keep our own copy): older Macs have little memory.
   try {
     page.cleanup();

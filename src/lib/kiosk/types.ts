@@ -36,6 +36,8 @@ export interface ImageRef {
   objId: string; // pdf.js object id, used to read pixels again at export
   pxW: number;
   pxH: number;
+  /** Part of the embedded image that is visible on the page, in image pixels (Keynote masks photos). */
+  crop?: { x: number; y: number; w: number; h: number };
 }
 
 export interface ExtractedPage {

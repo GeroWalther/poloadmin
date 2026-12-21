@@ -95,8 +95,9 @@ function addPart(draft: ArticleDraft, part: Part, pageById: Map<string, TextBloc
         ? (pageById.get(label.credit_block)?.text.trim() || '').replace(CREDIT_PREFIX, '')
         : '';
       draft.body.push({ type: 'media', imageId: image.id, caption, credit });
-      if (image.pxW < MIN_IMAGE_WIDTH)
-        draft.warnings.push(`Photo on page ${image.page} is only ${image.pxW}px wide (Adaptive Channel asks for 1000px when possible).`);
+      const shownW = image.crop?.w ?? image.pxW;
+      if (shownW < MIN_IMAGE_WIDTH)
+        draft.warnings.push(`Photo on page ${image.page} is only ${shownW}px wide (Adaptive Channel asks for 1000px when possible).`);
     }
   };
 
